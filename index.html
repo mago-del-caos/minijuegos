@@ -61,6 +61,9 @@
         letter-spacing:1.5px; padding:4px 10px; border-radius:4px; box-shadow:0 0 12px rgba(255,46,136,.8);
     }
     .p-flappy { --neon:#3dff73; } .p-angry { --neon:#ff6a00; } .p-avion { --neon:#00e5ff; } .p-tetris { --neon:#c44dff; }
+    .p-jamjam { --neon:#ffd100; }
+    .producto.destacado { grid-column:1 / -1; }
+    .producto .portada-ancha { width:100%; height:auto; display:block; margin:2px auto 10px; border-radius:10px; }
     .salon {
         margin-top:32px; border-radius:18px; padding:20px 18px;
         background:linear-gradient(170deg, rgba(8,12,34,.94), rgba(20,8,36,.94));
@@ -122,10 +125,17 @@
         <img src="chematron.jpg" alt="Chema estilo Tron">
         <h1>CHEMA-TRON</h1>
         <p class="tagline">Tienda de juegos · Retro futurista</p>
-        <p class="sub">Inserta tu ficha imaginaria y juega. Cuatro juegos, cuatro tablas de campeones guardadas en la base de datos de Ag Lucem.</p>
+        <p class="sub">Inserta tu ficha imaginaria y juega. Cinco juegos y cuatro tablas de campeones guardadas en la base de datos de Ag Lucem.</p>
     </div>
 
     <div class="vitrina">
+        <a class="producto p-jamjam destacado" href="chema-jamjam.html">
+            <span class="cinta">NUEVO</span>
+            <img class="portada-ancha" src="jamjam-portada.jpg" alt="Chema JamJam — ¡Nuevo reto! Modo navideño">
+            <h2>CHEMA JAMJAM</h2>
+            <p>El laberinto de galletas en modo navideño: cómelas todas sin que te atrapen los fantasmas. Se maneja arrastrando el dedo sobre la pantalla.</p>
+            <div class="fila"><span class="precio">GRATIS</span><span class="btn-jugar">▶ JUGAR</span></div>
+        </a>
         <a class="producto p-flappy" href="juegos.html">
             <span class="cinta">TOP 10</span>
             <img class="portada" src="logo-flappy.png" alt="Chema Bird">
