@@ -216,7 +216,6 @@ function moverJugador(dt) {
       var fx = Math.floor(jugador.x) + DIRS[jugador.dir][0];
       var fy = Math.floor(jugador.y) + DIRS[jugador.dir][1];
       if (!transitable(fx, fy, false)) { break; }
-      if (jugador.dir !== ordenActual) { break; }
     }
     jugador.x += DIRS[jugador.dir][0] * inc;
     jugador.y += DIRS[jugador.dir][1] * inc;
@@ -461,6 +460,7 @@ function bucle(t) {
 function fijarDir(d) {
   if (!jugador) { return; }
   if (d === CONTRARIO[jugador.dir]) { jugador.dir = d; }
+  if (ordenActual !== d) { jugador._dec = null; }
   ordenActual = d;
 }
 function soltarDir(d) {
