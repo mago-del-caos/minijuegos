@@ -49,6 +49,11 @@
 (function () {
   var ID = 'puerta-horario-chema';
   var estabaBloqueado = false, ctxSonido = null, sonidoPendiente = false;
+  var BANNERS = ['banner-horario.jpg', 'banner-horario-2.jpg', 'banner-horario-3.jpg', 'banner-horario-4.jpg', 'banner-horario-5.jpg'];
+  function elegirBanner() {
+    var img = document.getElementById('puerta-img');
+    if (img) { img.src = BANNERS[Math.floor(Math.random() * BANNERS.length)]; }
+  }
   var PRUEBA_HASTA = new Date('2026-11-28T17:51:00-06:00').getTime();
   function enPrueba() { return new Date().getTime() < PRUEBA_HASTA; }
   function bloqueado() {
@@ -126,7 +131,7 @@
       el = document.createElement('div');
       el.id = ID;
       el.setAttribute('style', 'position:fixed;inset:0;z-index:2147483647;background:#14101f;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;overflow:auto;');
-      el.innerHTML = '<img src="banner-horario.jpg" alt="¡No hay mejor inversión que el estudio!" style="width:min(94vw,600px);height:auto;border-radius:14px;box-shadow:0 16px 40px rgba(0,0,0,.55);">'
+      el.innerHTML = '<img id="puerta-img" src="banner-horario.jpg" alt="¡No hay mejor inversión que el estudio!" style="width:min(94vw,600px);height:auto;border-radius:14px;box-shadow:0 16px 40px rgba(0,0,0,.55);">'
         + '<div style="margin-top:1.1rem;font-size:clamp(1.4rem,5.4vw,2.4rem);font-weight:800;line-height:1.2;max-width:24ch;">No hay mejor entretenimiento que aprender</div>'
         + '<p id="puerta-hora" style="margin-top:.9rem;font-size:clamp(1rem,3.4vw,1.3rem);font-weight:700;color:#ffd23f;">' + textoHora() + '</p>'
         + '<p style="margin-top:.5rem;font-size:clamp(.9rem,3vw,1.05rem);opacity:.85;max-width:46ch;">Los juegos de Chema-tron descansan en horario de clases (7:00 am a 3:20 pm, lunes a viernes). Vuelven en los recreos: 10:20 a 10:50 y 12:30 a 12:50.</p>';
@@ -139,7 +144,7 @@
       el.remove();
       document.body.style.overflow = '';
     }
-    if (b && !estabaBloqueado) { sonidoJapones(); }
+    if (b && !estabaBloqueado) { elegirBanner(); sonidoJapones(); }
     estabaBloqueado = b;
   }
   revisar();
