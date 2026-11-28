@@ -363,7 +363,22 @@
       oo.start(tt); oo.stop(tt + 0.55);
     });
   }
+  var audioKakegoe = null, kakegoeFallo = false;
   function sonidoJapones() {
+    if (kakegoeFallo) { sonidoSintetizado(); return; }
+    try {
+      if (!audioKakegoe) {
+        audioKakegoe = new Audio('sonido-kakegoe.mp3');
+        audioKakegoe.addEventListener('error', function () { kakegoeFallo = true; }, true);
+      }
+      audioKakegoe.currentTime = 0;
+      var p = audioKakegoe.play();
+      if (p && p.catch) {
+        p.then(function () { sonidoPendiente = false; }).catch(function () { sonidoPendiente = true; });
+      }
+    } catch (e) { kakegoeFallo = true; sonidoSintetizado(); }
+  }
+  function sonidoSintetizado() {
     var AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) { return; }
     try {
