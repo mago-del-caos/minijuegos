@@ -32,6 +32,43 @@
 </style>
 </head>
 <body>
+<!-- Puerta de horario Chema-tron: lun-vie 7:00-15:20, recreos 10:20-10:50 y 12:30-12:50 -->
+<script>
+(function () {
+  var ID = 'puerta-horario-chema';
+  function bloqueado() {
+    var ahora = new Date();
+    var dia = ahora.getDay();
+    if (dia === 0 || dia === 6) return false;
+    var m = ahora.getHours() * 60 + ahora.getMinutes();
+    if (m < 420 || m >= 920) return false;
+    if (m >= 620 && m < 650) return false;
+    if (m >= 750 && m < 770) return false;
+    return true;
+  }
+  function revisar() {
+    if (!document.body) return;
+    var b = bloqueado();
+    var el = document.getElementById(ID);
+    if (b && !el) {
+      el = document.createElement('div');
+      el.id = ID;
+      el.setAttribute('style', 'position:fixed;inset:0;z-index:2147483647;background:#14101f;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2rem;font-family:system-ui,sans-serif;');
+      el.innerHTML = '<div style="font-size:clamp(1.6rem,6vw,3rem);font-weight:800;line-height:1.2;max-width:22ch;">No hay mejor entretenimiento que aprender</div>'
+        + '<p style="margin-top:1.2rem;font-size:clamp(.95rem,3vw,1.15rem);opacity:.85;max-width:46ch;">Los juegos de Chema-tron descansan en horario de clases (7:00 am a 3:20 pm, lunes a viernes). Vuelven en los recreos: 10:20 a 10:50 y 12:30 a 12:50.</p>';
+      document.body.appendChild(el);
+      document.body.style.overflow = 'hidden';
+    } else if (!b && el) {
+      el.remove();
+      document.body.style.overflow = '';
+    }
+  }
+  revisar();
+  document.addEventListener('DOMContentLoaded', revisar);
+  setInterval(revisar, 15000);
+})();
+</script>
+
 <img id="titulo" alt="CHEMA-JAMJAM">
 <div id="hud">
   <span>Puntos: <span class="dato" id="puntos">0</span></span>
