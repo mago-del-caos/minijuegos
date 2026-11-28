@@ -92,7 +92,7 @@
     var img = document.getElementById('puerta-img');
     if (img) { img.src = BANNERS[Math.floor(Math.random() * BANNERS.length)]; }
   }
-  var PRUEBA_HASTA = new Date('2026-11-28T17:51:00-06:00').getTime();
+  var PRUEBA_HASTA = new Date('2026-11-28T18:52:00-06:00').getTime();
   function enPrueba() { return new Date().getTime() < PRUEBA_HASTA; }
   function bloqueado() {
     if (enPrueba()) { return true; }
@@ -106,7 +106,7 @@
     return true;
   }
   function siguienteAcceso() {
-    if (enPrueba()) { return [1071, 'fin de la prueba']; }
+    if (enPrueba()) { return [1132, 'fin de la prueba']; }
     var ahora = new Date();
     var m = ahora.getHours() * 60 + ahora.getMinutes();
     var aperturas = [[620, 'en el recreo'], [750, 'en el recreo'], [920, 'al terminar las clases']];
