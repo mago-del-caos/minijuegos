@@ -48,6 +48,7 @@
 <script>
 (function () {
   var ID = 'puerta-horario-chema';
+  var estabaBloqueado = false, ctxSonido = null, sonidoPendiente = false;
   function bloqueado() {
     var ahora = new Date();
     var dia = ahora.getDay();
@@ -58,6 +59,61 @@
     if (m >= 750 && m < 770) return false;
     return true;
   }
+  function siguienteAcceso() {
+    var ahora = new Date();
+    var m = ahora.getHours() * 60 + ahora.getMinutes();
+    var aperturas = [[620, 'en el recreo'], [750, 'en el recreo'], [920, 'al terminar las clases']];
+    for (var i = 0; i < aperturas.length; i++) {
+      if (m < aperturas[i][0]) { return aperturas[i]; }
+    }
+    return aperturas[aperturas.length - 1];
+  }
+  function fmt(min) {
+    var h = Math.floor(min / 60), mm = min % 60;
+    return (h < 10 ? '0' : '') + h + ':' + (mm < 10 ? '0' : '') + mm;
+  }
+  function textoHora() {
+    var s = siguienteAcceso();
+    return 'Podrás volver a jugar a las ' + fmt(s[0]) + ' (' + s[1] + ').';
+  }
+  function tocarJapones() {
+    sonidoPendiente = false;
+    var ctx = ctxSonido, t = ctx.currentTime + 0.02;
+    var o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(160, t);
+    o.frequency.exponentialRampToValueAtTime(48, t + 0.35);
+    g.gain.setValueAtTime(0.5, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.5);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(t); o.stop(t + 0.55);
+    [440, 523.25, 659.25].forEach(function (f, i) {
+      var oo = ctx.createOscillator(), gg = ctx.createGain();
+      oo.type = 'triangle'; oo.frequency.value = f;
+      var tt = t + 0.14 + i * 0.17;
+      gg.gain.setValueAtTime(0.0001, tt);
+      gg.gain.exponentialRampToValueAtTime(0.22, tt + 0.015);
+      gg.gain.exponentialRampToValueAtTime(0.001, tt + 0.5);
+      oo.connect(gg); gg.connect(ctx.destination);
+      oo.start(tt); oo.stop(tt + 0.55);
+    });
+  }
+  function sonidoJapones() {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) { return; }
+    try {
+      if (!ctxSonido) { ctxSonido = new AC(); }
+      if (ctxSonido.state === 'suspended') {
+        sonidoPendiente = true;
+        ctxSonido.resume().then(function () { if (sonidoPendiente && bloqueado()) { tocarJapones(); } });
+        return;
+      }
+      tocarJapones();
+    } catch (e) {}
+  }
+  document.addEventListener('pointerdown', function () {
+    if (sonidoPendiente && bloqueado()) { sonidoJapones(); }
+  });
   function revisar() {
     if (!document.body) return;
     var b = bloqueado();
@@ -65,15 +121,22 @@
     if (b && !el) {
       el = document.createElement('div');
       el.id = ID;
-      el.setAttribute('style', 'position:fixed;inset:0;z-index:2147483647;background:#14101f;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2rem;font-family:system-ui,sans-serif;');
-      el.innerHTML = '<div style="font-size:clamp(1.6rem,6vw,3rem);font-weight:800;line-height:1.2;max-width:22ch;">No hay mejor entretenimiento que aprender</div>'
-        + '<p style="margin-top:1.2rem;font-size:clamp(.95rem,3vw,1.15rem);opacity:.85;max-width:46ch;">Los juegos de Chema-tron descansan en horario de clases (7:00 am a 3:20 pm, lunes a viernes). Vuelven en los recreos: 10:20 a 10:50 y 12:30 a 12:50.</p>';
+      el.setAttribute('style', 'position:fixed;inset:0;z-index:2147483647;background:#14101f;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;overflow:auto;');
+      el.innerHTML = '<img src="banner-horario.jpg" alt="¡No hay mejor inversión que el estudio!" style="width:min(94vw,600px);height:auto;border-radius:14px;box-shadow:0 16px 40px rgba(0,0,0,.55);">'
+        + '<div style="margin-top:1.1rem;font-size:clamp(1.4rem,5.4vw,2.4rem);font-weight:800;line-height:1.2;max-width:24ch;">No hay mejor entretenimiento que aprender</div>'
+        + '<p id="puerta-hora" style="margin-top:.9rem;font-size:clamp(1rem,3.4vw,1.3rem);font-weight:700;color:#ffd23f;">' + textoHora() + '</p>'
+        + '<p style="margin-top:.5rem;font-size:clamp(.9rem,3vw,1.05rem);opacity:.85;max-width:46ch;">Los juegos de Chema-tron descansan en horario de clases (7:00 am a 3:20 pm, lunes a viernes). Vuelven en los recreos: 10:20 a 10:50 y 12:30 a 12:50.</p>';
       document.body.appendChild(el);
       document.body.style.overflow = 'hidden';
+    } else if (b && el) {
+      var ph = document.getElementById('puerta-hora');
+      if (ph) { ph.textContent = textoHora(); }
     } else if (!b && el) {
       el.remove();
       document.body.style.overflow = '';
     }
+    if (b && !estabaBloqueado) { sonidoJapones(); }
+    estabaBloqueado = b;
   }
   revisar();
   document.addEventListener('DOMContentLoaded', revisar);
